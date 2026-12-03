@@ -10,16 +10,13 @@ composer require rector/rector-pest --dev
 
 ## Use Sets
 
-Add the composer-based set to your config. Each rule is bound to the `pestphp/pest` version installed in your project, so it is applied only once its target API exists:
+Enable the composer-based Pest set in your config. Each rule is bound to the `pestphp/pest` version installed in your project, so it is applied only once its target API exists:
 
 ```php
 use Rector\Config\RectorConfig;
-use Rector\Pest\Set\PestSetList;
 
 return RectorConfig::configure()
-    ->withSets([
-        PestSetList::COMPOSER_BASED,
-    ]);
+    ->withComposerBased(pest: true);
 ```
 
 | Rule | Change | Pest |

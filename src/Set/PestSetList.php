@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Rector\Pest\Set;
 
 /**
- * @api
+ * @internal Use withComposerBased(pest: true) instead
  */
 final class PestSetList
 {
