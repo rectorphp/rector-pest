@@ -14,13 +14,20 @@ use PhpParser\Node\Expr\PropertyFetch;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
+use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 
 /**
  * @see https://pestphp.com/docs/upgrade-guide#content-tohavemethod-and-tohavemethods-expectations
  * @see \Rector\Pest\Tests\Pest30\Rector\MethodCall\ExpectObjectToHaveMethodToClassRector\ExpectObjectToHaveMethodToClassRectorTest
  */
-final class ExpectObjectToHaveMethodToClassRector extends AbstractRector
+final class ExpectObjectToHaveMethodToClassRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
+    public function provideComposerPackageConstraint(): ComposerPackageConstraint
+    {
+        return new ComposerPackageConstraint('pestphp/pest', '>=3.0');
+    }
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(

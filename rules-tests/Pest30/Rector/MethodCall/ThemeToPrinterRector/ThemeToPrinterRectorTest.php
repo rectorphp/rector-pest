@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Rector\Pest\Tests\Pest40\Rector\Expression\UsesCompactToPrinterCompactRector;
+namespace Rector\Pest\Tests\Pest30\Rector\MethodCall\ThemeToPrinterRector;
 
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Rector\Testing\PHPUnit\AbstractRectorTestCase;
 
-final class UsesCompactToPrinterCompactRectorTest extends AbstractRectorTestCase
+final class ThemeToPrinterRectorTest extends AbstractRectorTestCase
 {
     #[DataProvider('provideData')]
     public function test(string $filePath): void
@@ -24,5 +24,10 @@ final class UsesCompactToPrinterCompactRectorTest extends AbstractRectorTestCase
     public function provideConfigFilePath(): string
     {
         return __DIR__ . '/config/configured_rule.php';
+    }
+
+    protected function provideComposerJsonFilePath(): string
+    {
+        return __DIR__ . '/config/composer.json';
     }
 }

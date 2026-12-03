@@ -9,6 +9,7 @@ parameters:
         - src
         - rules
         - rules-tests
+        - tests
 
     errorFormat: symplify
 

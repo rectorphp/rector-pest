@@ -6,6 +6,6 @@ use Symplify\EasyCodingStandard\Config\ECSConfig;
 
 return ECSConfig::configure()
     ->withPreparedSets(psr12: true, common: true)
-    ->withPaths([__DIR__ . '/src', __DIR__ . '/rules', __DIR__ . '/rules-tests', __DIR__ . '/config'])
+    ->withPaths([__DIR__ . '/src', __DIR__ . '/rules', __DIR__ . '/rules-tests', __DIR__ . '/tests', __DIR__ . '/config'])
     ->withRootFiles()
     ->withSkip(['*/Fixture/*']);

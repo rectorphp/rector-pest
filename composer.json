@@ -20,12 +20,18 @@
     },
     "autoload": {
         "psr-4": {
-            "Rector\\Pest\\": ["src", "rules"]
+            "Rector\\Pest\\": [
+                "src",
+                "rules"
+            ]
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Rector\\Pest\\Tests\\": ["rules-tests"]
+            "Rector\\Pest\\Tests\\": [
+                "tests",
+                "rules-tests"
+            ]
         }
     },
     "scripts": {

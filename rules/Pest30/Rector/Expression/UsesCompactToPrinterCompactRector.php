@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Rector\Pest\Pest40\Rector\Expression;
+namespace Rector\Pest\Pest30\Rector\Expression;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
@@ -12,12 +12,19 @@ use PhpParser\Node\Stmt\Expression;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
+use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 
 /**
- * @see \Rector\Pest\Tests\Pest40\Rector\Expression\UsesCompactToPrinterCompactRector\UsesCompactToPrinterCompactRectorTest
+ * @see \Rector\Pest\Tests\Pest30\Rector\Expression\UsesCompactToPrinterCompactRector\UsesCompactToPrinterCompactRectorTest
  */
-final class UsesCompactToPrinterCompactRector extends AbstractRector
+final class UsesCompactToPrinterCompactRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
+    public function provideComposerPackageConstraint(): ComposerPackageConstraint
+    {
+        return new ComposerPackageConstraint('pestphp/pest', '>=3.0.3');
+    }
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Change deprecated uses()->compact() to pest()->printer()->compact()', [

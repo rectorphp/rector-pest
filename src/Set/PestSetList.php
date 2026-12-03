@@ -9,7 +9,5 @@ namespace Rector\Pest\Set;
  */
 final class PestSetList
 {
-    public const string PEST_30 = __DIR__ . '/../../config/sets/pest30.php';
-
-    public const string PEST_40 = __DIR__ . '/../../config/sets/pest40.php';
+    public const string COMPOSER_BASED = __DIR__ . '/../../config/sets/composer-based.php';
 }

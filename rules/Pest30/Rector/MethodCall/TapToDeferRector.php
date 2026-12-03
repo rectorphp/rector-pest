@@ -12,13 +12,20 @@ use PhpParser\Node\Identifier;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
+use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
+use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 
 /**
  * @see https://pestphp.com/docs/upgrade-guide#content-tap-method
  * @see \Rector\Pest\Tests\Pest30\Rector\MethodCall\TapToDeferRector\TapToDeferRectorTest
  */
-final class TapToDeferRector extends AbstractRector
+final class TapToDeferRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
+    public function provideComposerPackageConstraint(): ComposerPackageConstraint
+    {
+        return new ComposerPackageConstraint('pestphp/pest', '>=2.0');
+    }
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Change removed tap() to defer() in high order tests', [
