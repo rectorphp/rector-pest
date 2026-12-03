@@ -10,25 +10,14 @@ composer require rector/rector-pest --dev
 
 ## Use Sets
 
-To add a set to your config, use `Rector\Pest\Set\PestSetList` class and pick one of constants:
+Enable the composer-based Pest set in your config. Each rule is bound to the `pestphp/pest` version installed in your project, so it is applied only once its target API exists:
 
 ```php
 use Rector\Config\RectorConfig;
-use Rector\Pest\Set\PestSetList;
 
 return RectorConfig::configure()
-    ->withSets([
-        PestSetList::PEST_30,
-        PestSetList::PEST_40,
-    ]);
+    ->withComposerBased(pest: true);
 ```
-
-| Set | Rules |
-| --- | --- |
-| `PEST_30` | `tap()` to `defer()` in high order tests, object to class name in `toHaveMethod()`/`toHaveMethods()` |
-| `PEST_40` | deprecated `uses()->compact()` to `pest()->printer()->compact()` |
-
-Pest 5 has no code-level changes, only dependency and PHPUnit 13 updates.
 
 ## Blueprint
 
