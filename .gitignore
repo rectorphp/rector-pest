@@ -1,0 +1,9 @@
+/vendor
+composer.lock
+
+# PHPStorm meta files
+.idea/
+
+.phpunit.result.cache
+
+tmp
