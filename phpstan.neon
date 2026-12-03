@@ -1,0 +1,17 @@
+includes:
+    - vendor/symplify/phpstan-rules/config/rector-rules.neon
+
+parameters:
+    level: 8
+
+    paths:
+        - config
+        - src
+        - rules
+        - rules-tests
+        - tests
+
+    errorFormat: symplify
+
+    excludePaths:
+        - */Fixture/*
