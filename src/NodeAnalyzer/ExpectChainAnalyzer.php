@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Rector\Pest\NodeAnalyzer;
 
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Identifier;
 use Rector\NodeNameResolver\NodeNameResolver;
 
 final readonly class ExpectChainAnalyzer
@@ -97,13 +99,7 @@ final readonly class ExpectChainAnalyzer
             return false;
         }
 
-        foreach ($call->getArgs() as $arg) {
-            if ($arg->unpack || $arg->name !== null) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($call->getArgs(), fn (Arg $arg): bool => ! $arg->unpack && ! $arg->name instanceof Identifier);
     }
 
     private function isAndCall(Expr $expr): bool
