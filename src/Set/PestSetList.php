@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Rector\Pest\Set;
 
-/**
- * @internal Use withComposerBased(pest: true) instead
- */
 final class PestSetList
 {
+    /**
+     * @internal Use withComposerBased(pest: true) instead
+     */
     public const string COMPOSER_BASED = __DIR__ . '/../../config/sets/composer-based.php';
+
+    public const string CODE_QUALITY = __DIR__ . '/../../config/sets/code-quality.php';
 }
