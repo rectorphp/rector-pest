@@ -29,18 +29,20 @@ return RectorConfig::configure()
 
 Pest 5 has no code-level changes, only dependency and PHPUnit 13 updates.
 
-To use more specific matchers, with a clearer message when a test fails, add the code quality set:
+To use strict comparison and more specific matchers, with a clearer message when a test fails, add the code quality set:
 
 ```php
 use Rector\Config\RectorConfig;
 use Rector\Pest\Set\PestSetList;
 
 return RectorConfig::configure()
-    ->withSets([PestSetList::CODE_QUALITY]);
+    ->withSets([PestSetList::PEST_CODE_QUALITY]);
 ```
 
 | Rule | Change |
 | --- | --- |
+| `ToEqualToToBeRector` | `toEqual(12.5)` to strict `toBe(12.5)`, when the value is known to have the same scalar type |
+| `ExpectIdenticalToToBeRector` | `expect($a === $b)->toBeTrue()` to `expect($a)->toBe($b)` |
 | `ToBeToSpecificMatcherRector` | `toBe(true)`, `toBe(false)` and `toBe(null)` to `toBeTrue()`, `toBeFalse()` and `toBeNull()` |
 | `ExpectCountToHaveCountRector` | `expect(count($items))->toBe(2)` to `expect($items)->toHaveCount(2)` |
 

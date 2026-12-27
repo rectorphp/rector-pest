@@ -10,7 +10,6 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
@@ -57,22 +56,15 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (! $node->expr instanceof Expr || ! $this->expectChainAnalyzer->isRootedInExpect($node->expr)) {
+        if (! $node->expr instanceof Expr) {
             return null;
         }
 
         $hasChanged = false;
-        $nextCall = null;
-        $expr = $node->expr;
-
-        while ($expr instanceof MethodCall || $expr instanceof PropertyFetch) {
-            // the next matcher would get the array instead of the number, only and() starts with a new value
-            if ($expr instanceof MethodCall && (! $nextCall instanceof Expr || $this->isAndCall($nextCall))) {
-                $hasChanged = $this->refactorToBe($expr) || $hasChanged;
+        foreach ($this->expectChainAnalyzer->findLastMatchers($node->expr) as $methodCall) {
+            if ($this->refactorToBe($methodCall)) {
+                $hasChanged = true;
             }
-
-            $nextCall = $expr;
-            $expr = $expr->var;
         }
 
         return $hasChanged ? $node : null;
@@ -84,25 +76,8 @@ CODE_SAMPLE
             return false;
         }
 
-        // skip the "not" in between
-        $valueCall = $methodCall->var;
-        if ($valueCall instanceof PropertyFetch && $this->isName($valueCall->name, 'not')) {
-            $valueCall = $valueCall->var;
-        }
-
-        if (! $this->isAndCall($valueCall) && ! ($valueCall instanceof FuncCall && $this->isName(
-            $valueCall,
-            'expect'
-        ))) {
-            return false;
-        }
-
-        /** @var MethodCall|FuncCall $valueCall */
-        if ($valueCall->isFirstClassCallable()) {
-            return false;
-        }
-
-        if (! $this->expectChainAnalyzer->hasPositionalArgs($valueCall)) {
+        $valueCall = $this->expectChainAnalyzer->matchValueCall($methodCall);
+        if ($valueCall === null || $valueCall->isFirstClassCallable()) {
             return false;
         }
 
@@ -121,10 +96,5 @@ CODE_SAMPLE
         $methodCall->name = new Identifier('toHaveCount');
 
         return true;
-    }
-
-    private function isAndCall(Expr $expr): bool
-    {
-        return $expr instanceof MethodCall && $this->isName($expr->name, 'and');
     }
 }
