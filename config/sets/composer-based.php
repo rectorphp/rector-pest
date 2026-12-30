@@ -22,6 +22,6 @@ return RectorConfig::configure()
         // printer() exists since Pest 3.0.3
         ThemeToPrinterRector::class,
         UsesCompactToPrinterCompactRector::class,
-        // removed in Pest 4.0
+        // removed in Pest 4.0, restored in Pest 5.3.4
         RemoveCoversNothingRector::class,
     ]);
