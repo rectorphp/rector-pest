@@ -6,10 +6,12 @@ namespace Rector\Pest\NodeAnalyzer;
 
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar;
 use Rector\NodeNameResolver\NodeNameResolver;
 
 final readonly class ExpectChainAnalyzer
@@ -86,6 +88,32 @@ final readonly class ExpectChainAnalyzer
         }
 
         return $this->hasPositionalArgs($expr) ? $expr : null;
+    }
+
+    /**
+     * Matches the expect() or and() call of a toBeTrue() or toBeFalse() matcher without "not", with at most a message
+     */
+    public function matchBooleanMatcherValueCall(MethodCall $methodCall): MethodCall|FuncCall|null
+    {
+        if (! $this->nodeNameResolver->isNames($methodCall->name, ['toBeTrue', 'toBeFalse'])) {
+            return null;
+        }
+
+        if ($methodCall->isFirstClassCallable() || $this->isNot($methodCall->var)) {
+            return null;
+        }
+
+        $args = $methodCall->getArgs();
+        if ($args !== [] && (count($args) > 1 || ! $this->hasPositionalArgs($methodCall))) {
+            return null;
+        }
+
+        return $this->matchValueCall($methodCall);
+    }
+
+    public function isLiteral(Expr $expr): bool
+    {
+        return $expr instanceof Scalar || $expr instanceof ConstFetch;
     }
 
     public function isNot(Expr $expr): bool

@@ -3,8 +3,13 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
+use Rector\Pest\CodeQuality\Rector\Expression\ExpectArrayFunctionToMatcherRector;
+use Rector\Pest\CodeQuality\Rector\Expression\ExpectComparisonToMatcherRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectCountToHaveCountRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectIdenticalToToBeRector;
+use Rector\Pest\CodeQuality\Rector\Expression\ExpectStringFunctionToMatcherRector;
+use Rector\Pest\CodeQuality\Rector\Expression\ExpectTypeCheckToMatcherRector;
+use Rector\Pest\CodeQuality\Rector\Expression\SimplifyBoolExpectationRector;
 use Rector\Pest\CodeQuality\Rector\MethodCall\SkipOsFamilyToSkipOnOsRector;
 use Rector\Pest\CodeQuality\Rector\MethodCall\ThrowsIfNotToThrowsUnlessRector;
 use Rector\Pest\CodeQuality\Rector\MethodCall\ToBeToSpecificMatcherRector;
@@ -17,7 +22,13 @@ return RectorConfig::configure()
         ExpectIdenticalToToBeRector::class,
         // specific matchers
         ToBeToSpecificMatcherRector::class,
+        ExpectTypeCheckToMatcherRector::class,
+        ExpectComparisonToMatcherRector::class,
+        ExpectStringFunctionToMatcherRector::class,
+        // before the count rule, to compare two counts with toHaveSameSize()
+        ExpectArrayFunctionToMatcherRector::class,
         ExpectCountToHaveCountRector::class,
+        SimplifyBoolExpectationRector::class,
         // test calls
         SkipOsFamilyToSkipOnOsRector::class,
         ThrowsIfNotToThrowsUnlessRector::class,
