@@ -45,6 +45,8 @@ return RectorConfig::configure()
 | `ExpectIdenticalToToBeRector` | `expect($a === $b)->toBeTrue()` to `expect($a)->toBe($b)` |
 | `ToBeToSpecificMatcherRector` | `toBe(true)`, `toBe(false)` and `toBe(null)` to `toBeTrue()`, `toBeFalse()` and `toBeNull()` |
 | `ExpectCountToHaveCountRector` | `expect(count($items))->toBe(2)` to `expect($items)->toHaveCount(2)` |
+| `SkipOsFamilyToSkipOnOsRector` | `->skip(PHP_OS_FAMILY === 'Windows')` to `->skipOnWindows()`, also Mac and Linux, from Pest 2.4 |
+| `ThrowsIfNotToThrowsUnlessRector` | `->throwsIf(! $isSupported, ...)` to `->throwsUnless($isSupported, ...)` on a bool, from Pest 2.24 |
 
 ## Blueprint
 
