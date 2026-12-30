@@ -11,9 +11,12 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
 use Rector\Pest\NodeAnalyzer\ExpectChainAnalyzer;
 use Rector\Rector\AbstractRector;
@@ -26,7 +29,8 @@ use Rector\RuleDoc\RuleDefinition;
 final class ExpectCountToHaveCountRector extends AbstractRector
 {
     public function __construct(
-        private readonly ExpectChainAnalyzer $expectChainAnalyzer
+        private readonly ExpectChainAnalyzer $expectChainAnalyzer,
+        private readonly ReflectionProvider $reflectionProvider
     ) {
     }
 
@@ -102,6 +106,10 @@ CODE_SAMPLE
                 return null;
             }
 
+            if ($this->isRootedInMagicStaticCall($expr->var)) {
+                return null;
+            }
+
             $isCountable = (new ObjectType(Countable::class))->isSuperTypeOf($this->getType($expr->var))
                 ->yes();
 
@@ -119,5 +127,35 @@ CODE_SAMPLE
 
         return $expr->getArgs()[0]
             ->value;
+    }
+
+    /**
+     * A static call the class does not declare may return another type than its @mixin says, e.g. User::where()
+     */
+    private function isRootedInMagicStaticCall(Expr $expr): bool
+    {
+        while ($expr instanceof MethodCall) {
+            $expr = $expr->var;
+        }
+
+        if (! $expr instanceof StaticCall) {
+            return false;
+        }
+
+        $methodName = $this->getName($expr->name);
+        if (! $expr->class instanceof Name || $methodName === null) {
+            return true;
+        }
+
+        $className = $this->getName($expr->class);
+        if (! $this->reflectionProvider->hasClass($className)) {
+            return true;
+        }
+
+        $classReflection = $this->reflectionProvider->getClass($className);
+
+        return ! $classReflection->hasNativeMethod($methodName)
+            || ! $classReflection->getNativeMethod($methodName)
+                ->isStatic();
     }
 }
