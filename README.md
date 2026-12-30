@@ -57,6 +57,21 @@ return RectorConfig::configure()
 | `SkipOsFamilyToSkipOnOsRector` | `->skip(PHP_OS_FAMILY === 'Windows')` to `->skipOnWindows()`, also Mac and Linux, from Pest 2.4 |
 | `ThrowsIfNotToThrowsUnlessRector` | `->throwsIf(! $isSupported, ...)` to `->throwsUnless($isSupported, ...)` on a bool, from Pest 2.24 |
 
+Two more sets change only the style, so pick them when you prefer it:
+
+```php
+use Rector\Config\RectorConfig;
+use Rector\Pest\Set\PestSetList;
+
+return RectorConfig::configure()
+    ->withSets([PestSetList::PEST_ASSERT_TO_EXPECT, PestSetList::PEST_USES_TO_EXTEND]);
+```
+
+| Set | Rule | Change |
+| --- | --- | --- |
+| `PEST_ASSERT_TO_EXPECT` | `AssertToExpectRector` | `$this->assertSame(10, $total)` to `expect($total)->toBe(10)`, also the other PHPUnit asserts with an exact matcher, from Pest 2.34.8 |
+| `PEST_USES_TO_EXTEND` | `UsesToPestExtendRector` | `uses(TestCase::class, RefreshDatabase::class)` to `pest()->extend(TestCase::class)->use(RefreshDatabase::class)`, from Pest 3.0 |
+
 ## Blueprint
 
 The `/blueprint` directory contains the [Pest upgrade guide](https://github.com/pestphp/docs/blob/master/upgrade-guide.md) and Pest release notes from 2.x onwards, used as the source for these rules.
