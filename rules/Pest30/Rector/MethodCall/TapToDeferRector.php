@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Rector\Pest\Pest30\Rector\MethodCall;
 
 use PhpParser\Node;
-use PhpParser\Node\Expr;
-use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
+use Rector\Pest\NodeAnalyzer\TestCallAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -21,6 +20,11 @@ use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
  */
 final class TapToDeferRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
+    public function __construct(
+        private readonly TestCallAnalyzer $testCallAnalyzer
+    ) {
+    }
+
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('pestphp/pest', '>=2.0');
@@ -62,21 +66,12 @@ final class TapToDeferRector extends AbstractRector implements ComposerPackageCo
             return null;
         }
 
-        if (! $this->isRootedInTestFuncCall($node->var)) {
+        if (! $this->testCallAnalyzer->isRootedInTestFuncCall($node->var)) {
             return null;
         }
 
         $node->name = new Identifier('defer');
 
         return $node;
-    }
-
-    private function isRootedInTestFuncCall(Expr $expr): bool
-    {
-        while ($expr instanceof MethodCall) {
-            $expr = $expr->var;
-        }
-
-        return $expr instanceof FuncCall && $this->isNames($expr, ['it', 'test']);
     }
 }
