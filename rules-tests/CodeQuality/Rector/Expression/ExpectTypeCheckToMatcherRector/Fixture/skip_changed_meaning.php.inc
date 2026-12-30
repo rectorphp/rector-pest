@@ -19,6 +19,10 @@ it('keeps checks a matcher reads differently', function (int $count, Countable $
     expect(empty($plural))->toBeTrue();
     $counts = array_count_values(str_split($word));
     expect(empty($counts['b']))->toBeTrue();
+    // toBeFile() also passes for a directory
+    expect(is_file($word))->toBeTrue();
+    // toBeFile() takes only a string
+    expect(file_exists($collection))->toBeFalse();
     // toBeNan() takes only a float
     expect(is_nan($count))->toBeFalse();
     // is_callable() with a syntax only argument

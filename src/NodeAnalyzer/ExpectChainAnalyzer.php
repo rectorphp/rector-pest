@@ -6,10 +6,12 @@ namespace Rector\Pest\NodeAnalyzer;
 
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar;
 use Rector\NodeNameResolver\NodeNameResolver;
@@ -114,6 +116,22 @@ final readonly class ExpectChainAnalyzer
     public function isLiteral(Expr $expr): bool
     {
         return $expr instanceof Scalar || $expr instanceof ConstFetch;
+    }
+
+    /**
+     * A variable or its properties and items give the same value on each read, a call may not
+     */
+    public function isRepeatable(Expr $expr): bool
+    {
+        while ($expr instanceof PropertyFetch || $expr instanceof ArrayDimFetch) {
+            if ($expr instanceof ArrayDimFetch && (! $expr->dim instanceof Expr || ! $this->isLiteral($expr->dim))) {
+                return false;
+            }
+
+            $expr = $expr->var;
+        }
+
+        return $expr instanceof Variable;
     }
 
     public function isNot(Expr $expr): bool

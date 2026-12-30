@@ -6,7 +6,9 @@ use Rector\Config\RectorConfig;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectArrayFunctionToMatcherRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectComparisonToMatcherRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectCountToHaveCountRector;
+use Rector\Pest\CodeQuality\Rector\Expression\ExpectIdenticalOrToBeInRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectIdenticalToToBeRector;
+use Rector\Pest\CodeQuality\Rector\Expression\ExpectRangeToBetweenRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectStringFunctionToMatcherRector;
 use Rector\Pest\CodeQuality\Rector\Expression\ExpectTypeCheckToMatcherRector;
 use Rector\Pest\CodeQuality\Rector\Expression\SimplifyBoolExpectationRector;
@@ -24,6 +26,8 @@ return RectorConfig::configure()
         ToBeToSpecificMatcherRector::class,
         ExpectTypeCheckToMatcherRector::class,
         ExpectComparisonToMatcherRector::class,
+        ExpectRangeToBetweenRector::class,
+        ExpectIdenticalOrToBeInRector::class,
         ExpectStringFunctionToMatcherRector::class,
         // before the count rule, to compare two counts with toHaveSameSize()
         ExpectArrayFunctionToMatcherRector::class,

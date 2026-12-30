@@ -11,6 +11,7 @@ it('checks types', function () {
     expect(empty($items))->toBeFalse();
     expect(empty(array_filter($items)))->toBeTrue();
     expect(is_dir('/tmp'))->toBeTrue();
+    expect(file_exists('/tmp/file'))->toBeFalse();
     expect(is_nan(sqrt(-1.0)))->toBeTrue();
     expect(is_array($items))->toBeTrue()->and(is_float(1.5))->toBeTrue();
 });
@@ -30,6 +31,7 @@ it('checks types', function () {
     expect($items)->not->toBeEmpty();
     expect(array_filter($items))->toBeEmpty();
     expect('/tmp')->toBeDirectory();
+    expect('/tmp/file')->not->toBeFile();
     expect(sqrt(-1.0))->toBeNan();
     expect($items)->toBeArray()->and(1.5)->toBeFloat();
 });
