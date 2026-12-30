@@ -61,6 +61,8 @@ final class ExpectTypeCheckToMatcherRector extends AbstractRector
      * @var array<string, string>
      */
     private const array MATCHER_BY_TYPED_FUNCTION = [
+        // toBeFile() checks with file_exists(), so is_file() is left out
+        'file_exists' => 'toBeFile',
         'is_dir' => 'toBeDirectory',
         'is_infinite' => 'toBeInfinite',
         'is_nan' => 'toBeNan',
@@ -194,7 +196,7 @@ CODE_SAMPLE
         }
 
         $type = $this->getType($value);
-        $isTyped = $functionName === 'is_dir' ? $type->isString() : $type->isFloat();
+        $isTyped = in_array($functionName, ['file_exists', 'is_dir'], true) ? $type->isString() : $type->isFloat();
 
         return $isTyped->yes() ? [$value, self::MATCHER_BY_TYPED_FUNCTION[$functionName], []] : null;
     }

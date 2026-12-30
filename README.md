@@ -48,8 +48,10 @@ return RectorConfig::configure()
 | `ToEqualToToBeRector` | `toEqual(12.5)` to strict `toBe(12.5)`, when the value is known to have the same scalar type |
 | `ExpectIdenticalToToBeRector` | `expect($a === $b)->toBeTrue()` to `expect($a)->toBe($b)` |
 | `ToBeToSpecificMatcherRector` | `toBe(true)`, `toBe(false)` and `toBe(null)` to `toBeTrue()`, `toBeFalse()` and `toBeNull()` |
-| `ExpectTypeCheckToMatcherRector` | `expect(is_string($name))->toBeTrue()` to `expect($name)->toBeString()`, also the other `is_*()`, `instanceof` and `empty()` |
+| `ExpectTypeCheckToMatcherRector` | `expect(is_string($name))->toBeTrue()` to `expect($name)->toBeString()`, also the other `is_*()`, `instanceof`, `empty()` and `file_exists()` |
 | `ExpectComparisonToMatcherRector` | `expect($total > 100)->toBeTrue()` to `expect($total)->toBeGreaterThan(100)`, and `abs($a - $b) <= $delta` to `toEqualWithDelta()` |
+| `ExpectRangeToBetweenRector` | `expect($total >= 1 && $total <= 5)->toBeTrue()` to `expect($total)->toBeBetween(1, 5)`, from Pest 2.20 |
+| `ExpectIdenticalOrToBeInRector` | `expect($status === 'draft' \|\| $status === 'published')->toBeTrue()` to `expect($status)->toBeIn(['draft', 'published'])` |
 | `ExpectStringFunctionToMatcherRector` | `str_contains()`, `str_starts_with()`, `str_ends_with()`, `preg_match()` and `ctype_*()` checks to `toContain()`, `toStartWith()`, `toEndWith()`, `toMatch()`, `toBeDigits()` and the like, from Pest 2.16 |
 | `ExpectArrayFunctionToMatcherRector` | strict `in_array()`, `array_key_exists()`, `property_exists()`, `array_is_list()` and two `count()` to `toContain()`, `toHaveKey()`, `toHaveProperty()`, `toBeList()` and `toHaveSameSize()`, from Pest 2.34.8 |
 | `ExpectCountToHaveCountRector` | `expect(count($items))->toBe(2)` to `expect($items)->toHaveCount(2)`, also `sizeof()` and `->count()` of a `Countable` |
