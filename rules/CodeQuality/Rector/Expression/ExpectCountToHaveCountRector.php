@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Rector\Pest\CodeQuality\Rector\Expression;
 
+use Countable;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
@@ -13,6 +14,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
+use PHPStan\Type\ObjectType;
 use Rector\Pest\NodeAnalyzer\ExpectChainAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -30,7 +32,7 @@ final class ExpectCountToHaveCountRector extends AbstractRector
 
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Change expect(count($items))->toBe() to expect($items)->toHaveCount()', [
+        return new RuleDefinition('Change expect(count($items))->toBe() to expect($items)->toHaveCount(), also for sizeof() and a Countable count()', [
             new CodeSample(
                 <<<'CODE_SAMPLE'
 expect(count($items))->toBe(2);
@@ -81,20 +83,41 @@ CODE_SAMPLE
             return false;
         }
 
-        $countCall = $valueCall->getArgs()[0]
-            ->value;
-        if (! $countCall instanceof FuncCall || ! $this->isName($countCall, 'count')) {
+        $countable = $this->matchCountable($valueCall->getArgs()[0]->value);
+        if (! $countable instanceof Expr) {
             return false;
         }
 
-        // count($items, COUNT_RECURSIVE) counts nested items too
-        if (! $this->expectChainAnalyzer->hasPositionalArgs($countCall) || count($countCall->getArgs()) !== 1) {
-            return false;
-        }
-
-        $valueCall->args[0] = new Arg($countCall->getArgs()[0]->value);
+        $valueCall->args[0] = new Arg($countable);
         $methodCall->name = new Identifier('toHaveCount');
 
         return true;
+    }
+
+    private function matchCountable(Expr $expr): ?Expr
+    {
+        // toHaveCount() counts a Countable object with its count() method
+        if ($expr instanceof MethodCall) {
+            if (! $this->isName($expr->name, 'count') || $expr->isFirstClassCallable() || $expr->getArgs() !== []) {
+                return null;
+            }
+
+            $isCountable = (new ObjectType(Countable::class))->isSuperTypeOf($this->getType($expr->var))
+                ->yes();
+
+            return $isCountable ? $expr->var : null;
+        }
+
+        if (! $expr instanceof FuncCall || ! $this->isNames($expr, ['count', 'sizeof'])) {
+            return null;
+        }
+
+        // count($items, COUNT_RECURSIVE) counts nested items too
+        if (! $this->expectChainAnalyzer->hasPositionalArgs($expr) || count($expr->getArgs()) !== 1) {
+            return null;
+        }
+
+        return $expr->getArgs()[0]
+            ->value;
     }
 }

@@ -29,7 +29,7 @@ return RectorConfig::configure()
 
 Pest 5 has no code-level changes, only dependency and PHPUnit 13 updates.
 
-To use strict comparison and more specific matchers, with a clearer message when a test fails, add the code quality set:
+To use strict comparison and more specific matchers, with a clearer message when a test fails, add the code quality set. Each rule changes a check only where the new matcher passes and fails on exactly the same values:
 
 ```php
 use Rector\Config\RectorConfig;
@@ -44,7 +44,12 @@ return RectorConfig::configure()
 | `ToEqualToToBeRector` | `toEqual(12.5)` to strict `toBe(12.5)`, when the value is known to have the same scalar type |
 | `ExpectIdenticalToToBeRector` | `expect($a === $b)->toBeTrue()` to `expect($a)->toBe($b)` |
 | `ToBeToSpecificMatcherRector` | `toBe(true)`, `toBe(false)` and `toBe(null)` to `toBeTrue()`, `toBeFalse()` and `toBeNull()` |
-| `ExpectCountToHaveCountRector` | `expect(count($items))->toBe(2)` to `expect($items)->toHaveCount(2)` |
+| `ExpectTypeCheckToMatcherRector` | `expect(is_string($name))->toBeTrue()` to `expect($name)->toBeString()`, also the other `is_*()`, `instanceof` and `empty()` |
+| `ExpectComparisonToMatcherRector` | `expect($total > 100)->toBeTrue()` to `expect($total)->toBeGreaterThan(100)`, and `abs($a - $b) <= $delta` to `toEqualWithDelta()` |
+| `ExpectStringFunctionToMatcherRector` | `str_contains()`, `str_starts_with()`, `str_ends_with()`, `preg_match()` and `ctype_*()` checks to `toContain()`, `toStartWith()`, `toEndWith()`, `toMatch()`, `toBeDigits()` and the like, from Pest 2.16 |
+| `ExpectArrayFunctionToMatcherRector` | strict `in_array()`, `array_key_exists()`, `property_exists()`, `array_is_list()` and two `count()` to `toContain()`, `toHaveKey()`, `toHaveProperty()`, `toBeList()` and `toHaveSameSize()`, from Pest 2.34.8 |
+| `ExpectCountToHaveCountRector` | `expect(count($items))->toBe(2)` to `expect($items)->toHaveCount(2)`, also `sizeof()` and `->count()` of a `Countable` |
+| `SimplifyBoolExpectationRector` | `expect((bool) $items)->toBeTrue()` to `expect($items)->toBeTruthy()`, and `expect(! $isActive)->toBeTrue()` to `expect($isActive)->toBeFalse()` on a bool |
 | `SkipOsFamilyToSkipOnOsRector` | `->skip(PHP_OS_FAMILY === 'Windows')` to `->skipOnWindows()`, also Mac and Linux, from Pest 2.4 |
 | `ThrowsIfNotToThrowsUnlessRector` | `->throwsIf(! $isSupported, ...)` to `->throwsUnless($isSupported, ...)` on a bool, from Pest 2.24 |
 
